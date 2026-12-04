@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>AI 协作开发工作流</title>
+<title>owl-flow：AI 协作开发工作流</title>
 <style>
 :root{color-scheme:light;--ink:#1f2328;--mute:#57606a;--line:#d6d9de;--accent:#1f5fbf;--accent-bg:#eaf1fb;--red:#c62828;--red-bg:#fdeeee;--gray-bg:#f2f3f5}
 *{box-sizing:border-box}
@@ -69,9 +69,10 @@ svg .ln.dash{stroke-dasharray:5 4}
 </style>
 </head>
 <body>
-<header><h1>AI 协作开发工作流</h1>
-<p class="lede">人只做四类决定：定需求、批方案、合并 PR、放行；拆解、实现、测试、评审、文档同步交给 AI，每个阶段的产出都写进文件。</p></header>
-<nav class="scroll" aria-label="章节"><a href="#summary">一句话</a><a href="#why">为什么要这么重</a><a href="#terms">术语</a><a href="#overview">全流程总览</a><a href="#walkthrough">完整走查</a><a href="#principles">核心原则</a><a href="#tiers">任务分级</a><a href="#kickoff">Full 流程</a><a href="#roles">角色与模型</a><a href="#cross-review">交叉评审</a><a href="#req-html">需求文档</a><a href="#rules">规则沉淀</a><a href="#handoff">上下文与交接</a><a href="#release">GitHub 与发版</a><a href="#cost">代价与边界</a><a href="#toolbox">工具箱</a><a href="#start">怎么上手</a></nav>
+<header><h1>owl-flow：AI 协作开发工作流</h1>
+<p class="lede">人只做四类决定：定需求、批方案、合并 PR、放行；拆解、实现、测试、评审、文档同步交给 AI，每个阶段的产出都写进文件。</p>
+<p class="lede" style="font-size:15px">仓库：<a href="https://github.com/sanvibyfish/owl-flow">github.com/sanvibyfish/owl-flow</a>　安装：把仓库 README 里的一句话贴给你的 Claude Code。</p></header>
+<nav class="scroll" aria-label="章节"><a href="#summary">一句话</a><a href="#why">为什么要这么重</a><a href="#terms">术语</a><a href="#overview">全流程总览</a><a href="#walkthrough">完整走查</a><a href="#principles">核心原则</a><a href="#tiers">任务分级</a><a href="#kickoff">Full 流程</a><a href="#roles">角色与模型</a><a href="#cross-review">交叉评审</a><a href="#req-html">需求文档</a><a href="#rules">规则沉淀</a><a href="#handoff">上下文与交接</a><a href="#docs">文档管理</a><a href="#release">GitHub 与发版</a><a href="#cost">代价与边界</a><a href="#toolbox">工具箱</a><a href="#start">怎么上手</a><a href="#customize">按需调整</a></nav>
 <main>
 <section id="summary"><h2>一句话</h2>
 <p>人只做四类决定：定需求、批方案、合并 PR、放行（push、部署、打包、上线，每个动作单独说一句）。中间的拆解、实现、测试、评审、文档同步都交给 AI。主会话（Lead）负责编排和把关，具体干活的是子 agent 和外部模型，每个阶段的产出都写进文件。</p>
@@ -128,6 +129,15 @@ docs/requirements/012-favorites.md   需求摘要 + 两页 HTML 文档的链接<
 <li><strong>派活要自带上下文</strong>：子 agent 看不到主会话的历史，所以设计决策、<code>file:line</code>、接口契约、用户的修正意见都要写进它的 prompt。</li></ul></section>
 <section id="roles"><h2>角色与模型分工</h2><p>主会话自己不写业务代码。派活按任务类型选模型，核心是把贵的模型用在模糊、需要判断的地方，把便宜的模型用在规格清楚的地方。</p>
 <figure><div class="fig-scroll"><svg viewBox="0 0 764 494" role="img" aria-label="角色分层：Lead 只编排，按任务类型派给不同模型" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m05" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#7d838c"/></marker></defs><text class="h" x="16" y="30.0" text-anchor="start">主会话只编排，按任务类型派给不同模型</text><rect class="hl" x="222" y="60" width="320" height="60" rx="8"/><text class="bt" x="382.0" y="86.2" text-anchor="middle">Lead（主会话）</text><text class="st" x="382.0" y="105.8" text-anchor="middle">拆解 · 派活 · 验收 · 和人沟通，不写业务代码</text><path class="ln" d="M382,120 V146"/><path class="ln" d="M97,146 H667"/><rect class="b" x="12" y="170" width="170" height="56" rx="8"/><text class="bt" x="97.0" y="194.2" text-anchor="middle">Dev 编排</text><text class="st" x="97.0" y="213.8" text-anchor="middle">按 T# 派给执行者</text><path class="ln" d="M97,146 V168" marker-end="url(#m05)"/><rect class="b" x="202" y="170" width="170" height="56" rx="8"/><text class="bt" x="287.0" y="194.2" text-anchor="middle">QA agent</text><text class="st" x="287.0" y="213.8" text-anchor="middle">浏览器 / 模拟器实测</text><path class="ln" d="M287,146 V168" marker-end="url(#m05)"/><rect class="b" x="392" y="170" width="170" height="56" rx="8"/><text class="bt" x="477.0" y="194.2" text-anchor="middle">Review 编排</text><text class="st" x="477.0" y="213.8" text-anchor="middle">交叉评审 + 修复</text><path class="ln" d="M477,146 V168" marker-end="url(#m05)"/><rect class="b" x="582" y="170" width="170" height="56" rx="8"/><text class="bt" x="667.0" y="194.2" text-anchor="middle">文档 agent</text><text class="st" x="667.0" y="213.8" text-anchor="middle">最便宜的模型即可</text><path class="ln" d="M667,146 V168" marker-end="url(#m05)"/><path class="ln" d="M28,226 V450"/><rect class="b" x="52" y="262" width="190" height="56" rx="8"/><text class="bt" x="147.0" y="286.2" text-anchor="middle">强推理模型</text><text class="st" x="147.0" y="305.8" text-anchor="middle">模糊或牵动全局的 UI</text><path class="ln" d="M28,290 H50" marker-end="url(#m05)"/><rect class="b" x="52" y="342" width="190" height="56" rx="8"/><text class="bt" x="147.0" y="366.2" text-anchor="middle">中档模型</text><text class="st" x="147.0" y="385.8" text-anchor="middle">规格已定死的 UI</text><path class="ln" d="M28,370 H50" marker-end="url(#m05)"/><rect class="b" x="52" y="422" width="190" height="56" rx="8"/><text class="bt" x="147.0" y="446.2" text-anchor="middle">低成本模型（CLI）</text><text class="st" x="147.0" y="465.8" text-anchor="middle">所有非 UI 实现</text><path class="ln" d="M28,450 H50" marker-end="url(#m05)"/><path class="ln" d="M408,226 V370"/><rect class="b" x="432" y="262" width="210" height="56" rx="8"/><text class="bt" x="537.0" y="286.2" text-anchor="middle">外部异构模型 ×3</text><text class="st" x="537.0" y="305.8" text-anchor="middle">只读审查，不写代码</text><path class="ln" d="M408,290 H430" marker-end="url(#m05)"/><rect class="b" x="432" y="342" width="210" height="56" rx="8"/><text class="bt" x="537.0" y="366.2" text-anchor="middle">内部审查 agent ×4</text><text class="st" x="537.0" y="385.8" text-anchor="middle">规范 · 静默失败 · 简化</text><path class="ln" d="M408,370 H430" marker-end="url(#m05)"/></svg></div><figcaption>图 5　角色分层 · 按任务类型选模型</figcaption></figure>
+<p>作者 2026-12 在用的默认配置（模型更新快，换模型只改 <code>~/.claude/kickoff/roles.md</code> 顶部这张表）：</p>
+<div class="tbl "><table><thead><tr><th>谁干活</th><th>用什么模型</th><th>干什么</th></tr></thead><tbody>
+<tr><td>主会话（Lead）</td><td>Claude Opus</td><td>判级、拆任务、写需求和方案、派活、验收 diff</td></tr>
+<tr><td>强推理实现</td><td>Claude Opus；全局最难的单点用 Claude Fable（一次任务最多 1 个）</td><td>规格模糊或牵动全局的 UI、Review 编排</td></tr>
+<tr><td>中档实现</td><td>Claude Sonnet</td><td>规格已定死的 UI、QA 实操、逐任务验收</td></tr>
+<tr><td>低成本实现</td><td>pi CLI + DeepSeek V4.1 Flash（<code>:max</code> 思考档）</td><td>非 UI 的代码、脚本、测试、文档</td></tr>
+<tr><td>外部审查 1 / 2 / 3</td><td>Codex CLI + gpt-6.2-sol（xhigh）；pi + DeepSeek V4.1 Flash；Antigravity CLI + gemini-4-neon-high</td><td>交叉评审阵营 A；Plan 阶段需求查漏</td></tr>
+<tr><td>汇总 / 文档同步</td><td>Claude Haiku</td><td>评审报告汇总、Doc 阶段同步文档</td></tr>
+</tbody></table></div>
 <p>派活规则：</p><ul>
 <li><strong>先拆开 UI 和非 UI</strong>：Plan 阶段的任务表里就填好「执行者」一列。一个任务如果两种都有，要拆成两个。</li>
 <li><strong>UI 按规格清晰度分</strong>：有线框、有数值、有样板页可照的给中档模型；共享组件、导航、新页面的第一张样板、查不清的布局 bug 给强推理模型。中档模型做的 UI 必须过一轮截图对照。</li>
@@ -165,6 +175,25 @@ docs/requirements/012-favorites.md   需求摘要 + 两页 HTML 文档的链接<
 <li><strong>启动 hook</strong>：新开会话或 /clear 之后自动运行，把 HANDOFF.md 和近 7 天在跑的 kickoff 目录放进上下文。AI 第一句先转述，问要不要接着做；确认接棒后删掉交接包，避免下次误接。更早的未归档目录当作搁置，不再提示。</li>
 <li><strong>长期信息不靠交接</strong>：被纠正过的做法进 memory，项目约定进 CLAUDE.md，进度进进度文档。</li>
 <li><strong>为什么只剩一个命令</strong>：原来有存档、交接、恢复三个命令。存档命令一个月里零使用，功能已被自动压缩和 memory 覆盖；恢复命令实际只用来读交接包，这件事交给 hook 更可靠。</li></ul></section>
+<section id="docs"><h2>文档管理</h2><p>AI 每次会话都从零开始，靠文档接上之前的决定。文档按「回答什么问题」分类，每类有固定的写的时机、写的人和生命周期；规则在 <code>~/.claude/docs-standards.md</code>，写 <code>docs/</code> 下任何文档前必读。</p>
+<div class="tbl "><table><thead><tr><th>目录</th><th>回答什么</th><th>谁、什么时候写</th><th>生命周期</th></tr></thead><tbody>
+<tr><td><code>requirements/</code></td><td>要做什么、怎么做、怎么验收</td><td>主会话，动手前</td><td>上线后正文不改，变化进更新记录</td></tr>
+<tr><td><code>features/</code></td><td>现在的系统是什么样</td><td>Doc Engineer，Review 之后</td><td>常青，行为变了就改</td></tr>
+<tr><td><code>fixes/</code></td><td>线上哪个 bug、根因、哪个版本修好</td><td>修复者，发布时</td><td>调查中 → 已发布 / 已回滚</td></tr>
+<tr><td><code>postmortem/</code></td><td>为什么出事、怎么不再出</td><td><code>/postmortem</code></td><td>定稿；教训外溢到规则</td></tr>
+<tr><td><code>releases/</code></td><td>这个版本带了什么、怎么上线和回滚</td><td>发版者</td><td>每版一份</td></tr>
+<tr><td><code>audits/</code></td><td>某次全面体检查出什么、修到哪了</td><td>审查编排者</td><td>待处理 → 修复中 → 已闭环</td></tr>
+<tr><td><code>guides/</code> <code>deployment/</code></td><td>某件事怎么操作</td><td>第一次做完会重复的事</td><td>常青</td></tr>
+<tr><td><code>research/</code></td><td>调研结论和依据</td><td>调研者</td><td>定稿，被推翻就新写一份互链</td></tr>
+<tr><td><code>progress.md</code></td><td>在做什么、欠什么、待复盘什么</td><td>主会话，随时</td><td>常青</td></tr>
+<tr><td><code>HANDOFF.md</code></td><td>留给下一会话的三句话</td><td><code>/handoff</code></td><td>接棒后删除</td></tr>
+</tbody></table></div>
+<p>同一件事涉及多类时各写各的、互相链接，不复制内容。比如线上事故：<code>postmortem/</code> 记全貌，<code>fixes/</code> 记代码修复和版本，<code>features/</code> 改成修复后的行为。</p>
+<p>写作规范适用于所有文档，也适用于 PR 描述和评审报告：</p><ul>
+<li><strong>结构</strong>：开头一句话定性；一节一个论点，节标题就是结论；现象和根因分开；已拍板和未拍板分开，未定的给推荐留人拍板；结尾一句话总结。</li>
+<li><strong>精确</strong>：数字给精确值并从数据源数，不从别的文档抄；写绝对日期和 <code>file:line</code>；失败条件枚举到具体状态码；没有对照组就不下归因结论。</li>
+<li><strong>改动描述</strong>：先说什么不变，再说改了什么；「删」字不和功能名放在同一句。</li>
+<li><strong>形式</strong>：不写客套话；能用表格或图说清的不写成段文字；HTML 文档浅色单主题、手写 SVG。</li></ul></section>
 <section id="release"><h2>GitHub 与发版</h2><p>AI 可以写代码、开 PR、执行发布脚本，但凡是会直接影响到其他人或用户的动作，都要人在当前对话里明确说一句。这些动作包括 push、合并、打包、上线、放量、回滚。一次授权只管一次，不会延续到下一次。</p>
 <figure><div class="fig-scroll"><svg viewBox="0 0 760 476" role="img" aria-label="GitHub 与发版：push、合并、部署、打包、上线、回滚每一道闸都由人开" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#7d838c"/></marker></defs><text class="h" x="16" y="30.0" text-anchor="start">推代码、合并、上线，每一道闸都由人开</text><text class="hd" x="130" y="60.0" text-anchor="middle">代码合入</text><rect class="lane" x="12" y="72" width="236" height="392" rx="10"/><rect class="b" x="22" y="82" width="216" height="56" rx="8"/><text class="bt" x="130.0" y="106.2" text-anchor="middle">功能分支上提交</text><text class="st" x="130.0" y="125.8" text-anchor="middle">main 上不直接提交</text><path class="ln" d="M130,138 V158" marker-end="url(#m11)"/><rect class="hl" x="22" y="160" width="216" height="56" rx="8"/><text class="bt" x="130.0" y="184.2" text-anchor="middle">push</text><text class="st" x="130.0" y="203.8" text-anchor="middle">每次都要人明确说</text><path class="ln" d="M130,216 V236" marker-end="url(#m11)"/><rect class="b" x="22" y="238" width="216" height="56" rx="8"/><text class="bt" x="130.0" y="262.2" text-anchor="middle">CI 测试</text><text class="st" x="130.0" y="281.8" text-anchor="middle">每次 push 都跑，纯文档跳过</text><path class="ln" d="M130,294 V314" marker-end="url(#m11)"/><rect class="b" x="22" y="316" width="216" height="56" rx="8"/><text class="bt" x="130.0" y="340.2" text-anchor="middle">开 PR</text><text class="st" x="130.0" y="359.8" text-anchor="middle">描述写清两个部署窗口</text><path class="ln" d="M130,372 V392" marker-end="url(#m11)"/><rect class="hl" x="22" y="394" width="216" height="56" rx="8"/><text class="bt" x="130.0" y="418.2" text-anchor="middle">合并 PR</text><text class="st" x="130.0" y="437.8" text-anchor="middle">只由人来做，AI 永不合并</text><text class="hd" x="380" y="60.0" text-anchor="middle">Web 部署</text><rect class="lane" x="262" y="72" width="236" height="392" rx="10"/><rect class="b" x="272" y="82" width="216" height="56" rx="8"/><text class="bt" x="380.0" y="106.2" text-anchor="middle">合入 main 后自动构建</text><text class="st" x="380.0" y="125.8" text-anchor="middle">镜像推到仓库</text><path class="ln" d="M380,138 V158" marker-end="url(#m11)"/><rect class="hl" x="272" y="160" width="216" height="56" rx="8"/><text class="bt" x="380.0" y="184.2" text-anchor="middle">部署测试环境</text><text class="st" x="380.0" y="203.8" text-anchor="middle">人说了才部署，部署后验收</text><path class="ln" d="M380,216 V236" marker-end="url(#m11)"/><rect class="hl" x="272" y="238" width="216" height="56" rx="8"/><text class="bt" x="380.0" y="262.2" text-anchor="middle">部署生产</text><text class="st" x="380.0" y="281.8" text-anchor="middle">人确认后才执行</text><path class="ln" d="M380,294 V314" marker-end="url(#m11)"/><rect class="b" x="272" y="316" width="216" height="56" rx="8"/><text class="bt" x="380.0" y="340.2" text-anchor="middle">核对线上返回</text><text class="st" x="380.0" y="359.8" text-anchor="middle">核对不过就如实说</text><text class="hd" x="630" y="60.0" text-anchor="middle">App 发版</text><rect class="lane" x="512" y="72" width="236" height="392" rx="10"/><rect class="hl" x="522" y="82" width="216" height="56" rx="8"/><text class="bt" x="630.0" y="106.2" text-anchor="middle">推版本 tag</text><text class="st" x="630.0" y="125.8" text-anchor="middle">人说「打包」才推，渠道照原话</text><path class="ln" d="M630,138 V158" marker-end="url(#m11)"/><rect class="b" x="522" y="160" width="216" height="56" rx="8"/><text class="bt" x="630.0" y="184.2" text-anchor="middle">CI 打包</text><text class="st" x="630.0" y="203.8" text-anchor="middle">tag 决定渠道和平台</text><path class="ln" d="M630,216 V236" marker-end="url(#m11)"/><rect class="hl" x="522" y="238" width="216" height="56" rx="8"/><text class="bt" x="630.0" y="262.2" text-anchor="middle">提审 / 上线 / 放量</text><text class="st" x="630.0" y="281.8" text-anchor="middle">每一步都要人当场明说</text><path class="ln" d="M630,294 V314" marker-end="url(#m11)"/><rect class="b" x="522" y="316" width="216" height="56" rx="8"/><text class="bt" x="630.0" y="340.2" text-anchor="middle">核对线上结果</text><text class="st" x="630.0" y="359.8" text-anchor="middle">确认包能装才上线</text><path class="ln" d="M630,372 V392" marker-end="url(#m11)"/><rect class="hl" x="522" y="394" width="216" height="56" rx="8"/><text class="bt" x="630.0" y="418.2" text-anchor="middle">热更新 / 回滚</text><text class="st" x="630.0" y="437.8" text-anchor="middle">人说了才做，只走发布脚本</text><path class="ln" d="M238,422 H255 V110 H270" marker-end="url(#m11)"/></svg></div><figcaption>图 11　GitHub 与发版 · 高亮为人的闸门</figcaption></figure>
 <ul><li><strong>分支</strong>：git 写操作前先看当前分支。在 main 上就先开分支；在其他分支上就直接提交，不另开。提交时按文件名逐个 add，不 add 整个目录，也不碰别人未提交的改动。</li>
@@ -184,7 +213,7 @@ docs/requirements/012-favorites.md   需求摘要 + 两页 HTML 文档的链接<
 <p>完整搭好后的文件布局：</p>
 <div class="code"><pre><code>~/.claude/                          用户级，所有项目共用
 ├── CLAUDE.md                       核心原则、分级、删除审核、复盘提醒、PR 规则
-├── docs-standards.md               需求 / 功能 / 复盘文档的编号与模板
+├── docs-standards.md               文档分类、写作规范、编号与模板
 ├── commands/
 │   ├── kickoff.md                  Full 流程入口
 │   ├── cross-review.md             交叉评审
@@ -201,9 +230,23 @@ docs/requirements/012-favorites.md   需求摘要 + 两页 HTML 文档的链接<
 
 &lt;项目&gt;/
 ├── CLAUDE.md                       项目约定
-├── docs/requirements/  features/  postmortem/  progress.md
+├── docs/requirements/  features/  fixes/  postmortem/  releases/  …  progress.md
 └── .kickoff/&lt;slug&gt;/                每次 /kickoff 的阶段文件，完成后归档</code></pre></div>
-</section></main>
+</section>
+<section id="customize"><h2>按需调整</h2><p>装完的规则是作者的习惯。不用手改：README 里有 10 段可直接贴给 agent 的提示词，覆盖最常见的调整。建议第一步先用第 1 段，让 agent 通读规则、按你的情况列出调整清单。</p>
+<div class="tbl "><table><thead><tr><th>#</th><th>调整什么</th></tr></thead><tbody>
+<tr><td>1</td><td>通读后按你的团队规模、技术栈、发版频率出调整清单（只出清单不改文件）</td></tr>
+<tr><td>2</td><td>换模型，或者只有 Claude</td></tr>
+<tr><td>3</td><td>分级和流程轻重</td></tr>
+<tr><td>4</td><td>哪些动作必须由人决定（比如允许 agent 在功能分支上自己 push）</td></tr>
+<tr><td>5</td><td>文档分类和存放（Notion、不用 Artifact、英文文档）</td></tr>
+<tr><td>6</td><td>写作规范（可以贴一篇范文让 agent 归纳）</td></tr>
+<tr><td>7</td><td>QA 验收工具</td></tr>
+<tr><td>8</td><td>精简或清空评审规则库</td></tr>
+<tr><td>9</td><td>合并你原有的 CLAUDE.md</td></tr>
+<tr><td>10</td><td>用一段时间后，从评审和复盘里增删规则</td></tr>
+</tbody></table></div>
+<p>每段提示词都带三条要求：每类配置只改唯一出处、引用处同步；写入前给 diff 等确认；改完 grep 旧说法确认无残留。</p></section></main>
 <footer></footer>
 </body>
 </html>
