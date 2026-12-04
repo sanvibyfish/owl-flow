@@ -41,7 +41,7 @@
   用户说「不用」→ 这件事不再提；说「回头再说」→ 在 `docs/progress.md` 的 Pending 加一行「待复盘：〈事〉（日期）」。一件事只问一次。
 - spawn 团队 / 模型分配 / 团队约束 → 读 `~/.claude/kickoff/roles.md`
 - Review 阶段 → `/cross-review`（严重度分级与修复规则在项目 CLAUDE.md，模板见本仓库 `templates/CLAUDE.project.md`，安装后在 `~/.claude/templates/CLAUDE.project.md`）
-- 写 `docs/requirements/`、`docs/features/`、`docs/postmortem/` → 必读 `~/.claude/docs-standards.md`（编号/模板/索引/状态标识）
+- 写 `docs/` 下任何文档 → 必读 `~/.claude/docs-standards.md`（文档分类、写作规范、编号 / 模板 / 索引 / 状态标识）
 - Review 通过后 → 文档同步 agent 把 docs/ 和代码对齐（做法见 `~/.claude/kickoff/review.md`「Doc Engineer」）
 
 ## PR 与分支

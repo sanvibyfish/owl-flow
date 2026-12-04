@@ -10,7 +10,7 @@
    - 标题写 `# CLAUDE.md / AGENTS.md`
    - 顶部声明「只编辑本文件，AGENTS.md 是软链」
    - 末尾全局规范引用并列两端路径（Claude `~/.claude/CLAUDE.md` / Codex `~/.codex/AGENTS.md`）
-4. 建 `docs/`：`progress.md`（空模板，四段 In Progress / Done / Pending Issues / Notes）+ `memory/` `postmortem/` `features/` `requirements/` 目录。只建必要的，不放空文档占位
+4. 建 `docs/`：`progress.md`（空模板，四段 In Progress / Done / Pending Issues / Notes）+ `memory/` `postmortem/` `features/` `requirements/` 目录。其他类别（`fixes/` `releases/` `audits/` `guides/` `research/`）等第一次要写时再建，分类见 `~/.claude/docs-standards.md`「文档分类」。只建必要的，不放空文档占位
 5. 用户给了产品文档 → 产品规格进 `docs/product-spec.md`，需求拆分进 `docs/requirements/`
 6. 没有 git 就 `git init` + 按技术栈生成 `.gitignore`（`.kickoff/` 是否入库由用户定：入库便于多机接棒，不入库仓库更干净）
 7. 摘要里提醒：通用命令已在 `~/.claude/commands/` 无需重复创建（会话生命周期 `/handoff`（新会话由 SessionStart hook 自动接棒）`/postmortem`；任务流程 `/kickoff` `/cross-review`）

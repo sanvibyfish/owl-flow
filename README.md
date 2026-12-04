@@ -70,7 +70,7 @@ owl-flow/
 ├── install.sh                         复制 claude/ → ~/.claude/；--dry-run 预演，--backup 备份冲突文件
 ├── claude/                            与 ~/.claude/ 布局一一对应
 │   ├── CLAUDE.md                      全局指令：铁律、分级、删除审核、复盘提醒、PR 与发版规则
-│   ├── docs-standards.md              需求 / 功能 / 复盘文档的编号、模板、状态；需求正文两种存放方式
+│   ├── docs-standards.md              文档分类、写作规范、编号 / 模板 / 索引 / 状态；需求正文两种存放方式
 │   ├── commands/
 │   │   ├── kickoff.md                 Full 流程入口：Plan → Dev → QA → Review，进度靠文件判断
 │   │   ├── cross-review.md            七路并行评审（3 外部模型 + 4 Claude 侧），只出报告
@@ -93,6 +93,25 @@ owl-flow/
     ├── workflow.html                  完整说明（图文）
     └── overview.svg                   流程总览图
 ```
+
+## 文档管理
+
+AI 每次会话都从零开始，靠文档接上之前的决定。所以文档按「回答什么问题」分类，每类有固定的写的时机、写的人和生命周期，规则在 [claude/docs-standards.md](claude/docs-standards.md)：
+
+| 目录 | 回答什么 | 谁、什么时候写 |
+|---|---|---|
+| `docs/requirements/` | 要做什么、怎么做、怎么验收 | 主会话，动手前（`/req-html`、`/kickoff`） |
+| `docs/features/` | 现在的系统是什么样 | Doc Engineer，Review 之后同步；行为变了就改 |
+| `docs/fixes/` | 线上哪个 bug、根因、哪个版本修好 | 修复者，发布时 |
+| `docs/postmortem/` | 为什么出事、怎么不再出 | `/postmortem`，复盘提醒触发 |
+| `docs/releases/` | 这个版本带了什么、怎么上线和回滚 | 发版者，每次发版 |
+| `docs/audits/` | 某次全面体检查出什么、修到哪了 | 审查编排者 |
+| `docs/guides/`、`docs/deployment/` | 某件事怎么操作 | 第一次做完一件会重复的事 |
+| `docs/research/` | 调研结论和依据 | 调研者 |
+| `docs/progress.md` | 在做什么、欠什么、待复盘什么 | 主会话，随时 |
+| `docs/HANDOFF.md` | 留给下一会话的三句话 | `/handoff`，接棒后删除 |
+
+写作规范同一份文件里有：开头一句话定性、节标题就是结论、现象和根因分开、已拍板和未拍板分开、数字给精确值并从数据源数、写绝对日期和 `file:line`、失败条件枚举到具体状态、先说什么不变再说改了什么。每类文档都有模板和索引格式。
 
 ## 模型分配（作者 2026-12 在用的默认值）
 
