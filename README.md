@@ -94,6 +94,26 @@ owl-flow/
     └── overview.svg                   流程总览图
 ```
 
+## 模型分配（作者 2026-12 在用的默认值）
+
+按「活有多难、错了多贵」分配：拍板和最难的部分给最强的模型，照规格干活给中档，大批量非 UI 代码给便宜模型，评审专门找不同家族的模型来挑错。
+
+| 谁干活 | 用什么模型 | 干什么 |
+|---|---|---|
+| 主会话（Lead） | Claude Opus | 判级、拆任务、写需求和方案、派活、验收 diff；自己不写成规模的代码 |
+| 强推理实现 | Claude Opus；全局最难的单点用 Claude Fable（一次任务最多 1 个） | 规格模糊或牵动全局的 UI、Review 编排 |
+| 中档实现 | Claude Sonnet | 规格已定死的 UI、QA 实操、逐任务验收 |
+| 低成本实现 | pi CLI + DeepSeek V4.1 Flash（`:max` 思考档） | 非 UI 的代码、脚本、测试、文档；交回的 diff 先过 `smell-scan.sh` 再验收 |
+| 外部审查 1 | Codex CLI + gpt-6.2-sol（xhigh） | `/cross-review` 阵营 A；Plan 阶段需求查漏 |
+| 外部审查 2 | pi CLI + DeepSeek V4.1 Flash（`:max`） | 同上 |
+| 外部审查 3 | Antigravity CLI（`agy`）+ gemini-4-neon-high | 同上 |
+| Claude 侧审查 | pr-review-toolkit 三个 agent + `/simplify` | `/cross-review` 阵营 B |
+| 汇总 / 文档同步 | Claude Haiku | cross-review 报告汇总、Doc 阶段同步文档 |
+
+- 模型更新很快，**换模型只改 `~/.claude/kickoff/roles.md` 顶部那张表**（唯一出处，这里只是摘要），再同步命令示例里的模型参数。用 agent 安装时，它会按你装了哪些 CLI 改这张表。
+- 没有低成本实现 CLI：这部分交给 Sonnet。外部审查至少接 1 路，缺的路在报告覆盖表里标「未配置」。
+- 外部审查专门选非 Anthropic 模型：同一家族的模型盲区重叠，「两路独立命中同一处」才是可信的共识信号。
+
 ## 需要哪些外部工具
 
 | 工具 | 必需？ | 用在哪 |
@@ -102,7 +122,7 @@ owl-flow/
 | git、[GitHub CLI `gh`](https://cli.github.com/) | 必需 | 分支、diff、开 PR |
 | pr-review-toolkit 插件（`code-reviewer` / `silent-failure-hunter` / `code-simplifier`） | `/cross-review` 阵营 B 需要 | Claude 侧审查。没装就少这三路 |
 | 外部审查 CLI，至少一个：[Codex CLI](https://github.com/openai/codex)、[pi](https://github.com/badlogic/pi-mono)、Antigravity CLI（`agy`） | 可选，强烈建议至少一个 | `/cross-review` 阵营 A、Plan 阶段需求查漏 |
-| 低成本实现 CLI（默认 pi + 便宜模型） | 可选 | 非 UI 实现外包；没有就交给中档 Claude 模型 |
+| 低成本实现 CLI（默认 pi + DeepSeek V4.1 Flash） | 可选 | 非 UI 实现外包；没有就交给 Claude Sonnet |
 | 浏览器自动化：agent-browser 或 Playwright | `/kickoff` QA 需要（Web） | 实际操作、断言、截图 |
 | 设备自动化：agent-device、Appium 或 Maestro | `/kickoff` QA 需要（移动端） | 模拟器操作、截图 |
 | claude.ai Artifact 工具 + 私有对象存储（如 rclone 管理的 S3 兼容桶） | 可选 | `/req-html` 方式 A：发布 + 备份。没有就用方式 B，HTML 直接入库 |
