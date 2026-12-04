@@ -62,6 +62,94 @@ git clone https://github.com/sanvibyfish/owl-flow.git ~/.owl-flow && cd ~/.owl-f
 
 想先看一遍完整产物：[examples/favorites/](examples/favorites/) 是虚构需求「给笔记 App 加收藏」走完 `/kickoff` 留下的全部文件（需求摘要、四份阶段报告、PR 描述），包括一次 QA 打回和一次评审两路共识升档。
 
+## 按你的需求调整：把这些贴给你的 agent
+
+装完以后，这套规则是作者的习惯，不一定适合你。不用手改：把下面的提示词贴给 Claude Code，按你的情况改掉尖括号里的内容。规则都在 `~/.claude/` 下（`CLAUDE.md`、`commands/`、`kickoff/`、`docs-standards.md`），提示词里已经要求 agent 先给你看改动再写。
+
+所有调整共用的三条要求，已写进每段提示词的末尾，自己写新提示词时也带上：
+- 每类配置只改它的唯一出处（模型 → `roles.md` 顶部的表；文档 → `docs-standards.md`；评审规则 → `review-learnings.md`），引用它的地方同步改，不在别处另写一份。
+- 写入前给出 diff，等我确认。
+- 改完 grep 一遍旧说法，确认没有残留的矛盾描述。
+
+**1. 先让 agent 通读一遍，按你的情况给出调整清单（推荐第一步）**
+
+```text
+读 ~/.claude/CLAUDE.md、~/.claude/commands/、~/.claude/kickoff/、~/.claude/docs-standards.md 全部内容（这是我刚装的 owl-flow 工作流）。
+我的情况：<团队几个人 / 技术栈 / 有没有移动端 / 有没有线上用户 / 每周发版几次 / 能用哪些外部模型>。
+列一张表：哪些规则对我不适用或太重、建议怎么改、改哪个文件哪一段、为什么。先只出清单，不改文件，我逐条确认后再改。
+```
+
+**2. 换模型，或者只有 Claude**
+
+```text
+我手里的模型和 CLI 是：<比如 只有 Claude Code / 有 Codex 没有 pi / 低成本实现想用 <某 CLI + 某模型>>。
+按这个改 ~/.claude/kickoff/roles.md 顶部「模型与工具配置」表，没有的路标「未配置」并写明谁接手；同步改 commands/cross-review.md 和 kickoff/dev.md 里的命令示例和参数说明，删掉我没装的 CLI 的已知坑说明。
+每类配置只改唯一出处、引用处同步；写入前给 diff 等我确认；改完 grep 旧模型名确认无残留。
+```
+
+**3. 调整分级和流程轻重**
+
+```text
+我觉得 <Full 流程太重 / Standard 的门槛太低 / 想加一档>。我的项目里通常 <描述常见任务的规模>。
+改 ~/.claude/CLAUDE.md 的「流程路由」表，判断依据要写成能对号入座的条件（改了几个模块、有没有改数据模型 / 接口），并同步 commands/kickoff.md 里对应的说明。
+每类配置只改唯一出处、引用处同步；写入前给 diff 等我确认；改完 grep 一遍确认无矛盾。
+```
+
+**4. 调整人要亲自做的决定**
+
+```text
+作者的规则是 push、开 PR、合并、部署、发版每次都要人当场说。我想改成：<比如 功能分支允许 agent 自己 push 和开 PR，合并和部署仍要我说>。
+改 ~/.claude/CLAUDE.md 里「PR 与分支」和相关段落，以及 commands/kickoff.md、kickoff/review.md 里收尾阶段的说法，保证各处一致；仍然禁止的动作写成明确的禁止句。
+写入前给 diff 等我确认；改完 grep「push」「合并」「部署」确认没有互相矛盾的描述。
+```
+
+**5. 调整文档分类和存放**
+
+```text
+我的文档习惯：<比如 需求写在 Notion / 不用 Artifact，HTML 直接入库 / 不需要 releases 和 audits / 文档用英文写>。
+按这个改 ~/.claude/docs-standards.md 的「文档分类」表、编号规则和模板，删掉我用不上的类别；同步 commands/init-project.md、skills/req-html/SKILL.md、kickoff/plan.md 里引用文档位置的地方。
+每类配置只改唯一出处、引用处同步；写入前给 diff 等我确认；改完 grep 被删类别的目录名确认无残留。
+```
+
+**6. 改写作规范**
+
+```text
+docs-standards.md 的「写作规范」里，<这几条> 不符合我的习惯，我想要的是：<描述，或贴一篇你认为写得好的文档>。
+如果我贴了范文，先从范文里归纳出结构和用词规则，列给我确认，再改进「写作规范」一节。
+写入前给 diff 等我确认。
+```
+
+**7. 换 QA 验收工具**
+
+```text
+我的项目用 <Playwright / Cypress / Maestro / 只有单元测试> 做验收，没有 <agent-browser / agent-device>。
+改 ~/.claude/kickoff/qa.md 和项目模板 ~/.claude/templates/CLAUDE.project.md 的验收工具部分，写明用什么命令跑、截图放哪、失败怎么报告。
+写入前给 diff 等我确认；改完 grep 旧工具名确认无残留。
+```
+
+**8. 评审规则库：清空重来，或删掉不适用的**
+
+```text
+看 ~/.claude/kickoff/review-learnings.md 的 17 条规则。我的项目是 <技术栈 / 有没有数据库 / 有没有付费调用 / 有没有前端>。
+标出哪些规则在我的项目里根本不会出现（附理由），建议删掉；其余保留。或者：<清空第一节，只保留增删机制，让规则从我自己的评审里长出来>。
+同步 kickoff/dev.md、qa.md、review.md 里引用规则编号的地方。写入前给 diff 等我确认。
+```
+
+**9. 把你原有的习惯合进来**
+
+```text
+这是我以前的 CLAUDE.md / 规则：<贴内容，或给备份文件路径 ~/.claude/CLAUDE.md.bak-owlflow-*>。
+和现在的 ~/.claude/CLAUDE.md 对比：重复的不加；不冲突的追加到「我的补充规则」一节；冲突的逐条列出两边原文让我选。
+写入前给 diff 等我确认。
+```
+
+**10. 用一段时间后：让规则跟着你的项目长**
+
+```text
+回顾最近 <N 次 / 两周> 的 /cross-review 报告和 docs/postmortem/，找出反复出现、但 ~/.claude/kickoff/review-learnings.md 和 CLAUDE.md 里还没有的问题类型，每条附两次出处；同时找出连续多次没再出现的规则。
+按 review-learnings.md 开头的「怎么增删」提议增删，不自己改，我确认后再写入并更新「更新记录」。
+```
+
 ## 目录说明
 
 ```
